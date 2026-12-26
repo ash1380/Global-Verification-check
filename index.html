@@ -111,7 +111,7 @@
     .info-tbl { width: 100%; border-collapse: collapse; }
     .info-tbl td, .info-tbl th { border: 1px solid #e2e8f0; padding: 5.5px 8px; vertical-align: top; }
     .lbl { font-size: 6.8pt; color: #047857; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 1.5px; }
-    .val { font-size: 9pt; color: #0f172a; font-weight: bold; text-transform: uppercase; }
+    .val { font-size: 9pt; color: #0f172a; font-weight: bold; text-transform: uppercase; min-height: 12px; display: inline-block; }
     .photo-cell { width: 120px; text-align: center; vertical-align: middle; background: #f8fafc; }
     .photo-cell img { width: 104px; height: 130px; object-fit: cover; border: 2px solid #064e3b; border-radius: 4px; }
     .check-tbl { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
@@ -120,8 +120,10 @@
     .status-ok { color: #047857; font-weight: bold; }
     .mrz-box {
       background: #f8fafc; padding: 6px 11px; font-family: 'Courier New', monospace;
-      font-size: 9pt; font-weight: bold; color: #1e293b; letter-spacing: 0.7px;
+      font-size: 9pt; font-weight: bold; color: #1e293b; letter-spacing: 0.7px; min-height: 32px;
     }
+    .qr-box { width: 72px; height: 72px; margin: auto; overflow: hidden; }
+    .qr-box img, .qr-box canvas { width: 100% !important; height: 100% !important; display: block; }
     .seal-circle {
       width: 90px; height: 48px; border: 1.5px dashed #047857; border-radius: 6px;
       margin: 0 auto; color: #047857; font-size: 7pt; font-weight: bold;
@@ -160,9 +162,9 @@
     .c-lbl { font-size: 5.2pt; color: #047857; text-transform: uppercase; font-weight: bold; display: block; }
     .c-val { font-size: 7.1pt; color: #0f172a; font-weight: bold; border-bottom: 1px solid #cbd5e1; min-height: 10.5px; margin-bottom: 2.5px; text-transform: uppercase; }
     .c-footer { background: #ecfdf5; border-top: 1px solid #a7f3d0; padding: 3.5px 10px; font-size: 6pt; color: #064e3b; display: flex; justify-content: space-between; }
-    .qr-wrapper { width: 17mm; height: 17mm; border: 1.5px solid #064e3b; margin: 0 auto 3px; padding: 2px; background: #fff; }
-    .qr-wrapper img, .qr-wrapper canvas { width: 100% !important; height: 100% !important; }
-    .mrz-strip { background: #f1f5f9; border-top: 1px solid #cbd5e1; padding: 3px 8px; font-family: 'Courier New', monospace; font-size: 5.7pt; font-weight: bold; }
+    .qr-wrapper { width: 17mm; height: 17mm; border: 1.5px solid #064e3b; margin: 0 auto 3px; padding: 2px; background: #fff; overflow: hidden; }
+    .qr-wrapper img, .qr-wrapper canvas { width: 100% !important; height: 100% !important; display: block; }
+    .mrz-strip { background: #f1f5f9; border-top: 1px solid #cbd5e1; padding: 3px 8px; font-family: 'Courier New', monospace; font-size: 5.7pt; font-weight: bold; min-height: 20px; }
 
     /* Cropper Modal */
     .modal-overlay {
@@ -195,10 +197,10 @@
 
     <div id="autoScanBox" class="ocr-box">
       <label style="font-size:12px; font-weight:bold; color:#064e3b; display:block; margin-bottom:6px;">
-        Upload Passport Bio-Page (Auto-fills fields & extracts photo)
+        Upload Passport Bio-Page (Clears old data & auto-fills fields)
       </label>
-      <input type="file" id="passportScanInput" accept="image/*" onchange="processPassportScan(event)" style="font-size:11px;" />
-      <div class="ocr-status" id="ocrStatus">Ready for passport scan (MRZ / Text OCR)</div>
+      <input type="file" id="passportScanInput" accept="image/*,.txt,.json" onchange="processPassportScan(event)" style="font-size:11px;" />
+      <div class="ocr-status" id="ocrStatus">Ready for passport scan (MRZ / Text OCR / JSON)</div>
     </div>
 
     <div class="ocr-box" style="background:#f8fafc; border-color:#94a3b8;">
@@ -211,38 +213,39 @@
 
     <div class="section-divider">1. Applicant & Passport Information</div>
     <div class="grid-2">
-      <div class="field"><label>Reference No.</label><input type="text" id="inRef" value="GKYC-2026-88412" oninput="syncData()" /></div>
-      <div class="field"><label>Verification Date</label><input type="text" id="inDate" value="26 DEC 2026" oninput="syncData()" /></div>
+      <div class="field"><label>Reference No.</label><input type="text" id="inRef" placeholder="e.g. GKYC-2026-00001" oninput="syncData()" /></div>
+      <div class="field"><label>Verification Date</label><input type="text" id="inDate" placeholder="DD MMM YYYY" oninput="syncData()" /></div>
     </div>
     <div class="grid-2">
-      <div class="field"><label>Surname</label><input type="text" id="inSurname" value="RAHMAN" oninput="syncData()" /></div>
-      <div class="field"><label>Given Name</label><input type="text" id="inGiven" value="MD FAYZAR" oninput="syncData()" /></div>
+      <div class="field"><label>Surname</label><input type="text" id="inSurname" placeholder="Surname" oninput="syncData()" /></div>
+      <div class="field"><label>Given Name</label><input type="text" id="inGiven" placeholder="Given Name" oninput="syncData()" /></div>
     </div>
     <div class="grid-2">
-      <div class="field"><label>Passport Number</label><input type="text" id="inPassNo" value="A18963700" oninput="syncData()" /></div>
-      <div class="field"><label>Personal / NID No.</label><input type="text" id="inNid" value="19801319541200462" oninput="syncData()" /></div>
+      <div class="field"><label>Passport Number</label><input type="text" id="inPassNo" placeholder="Passport No." oninput="syncData()" /></div>
+      <div class="field"><label>Personal / NID No.</label><input type="text" id="inNid" placeholder="Personal / NID No." oninput="syncData()" /></div>
     </div>
     <div class="grid-3">
-      <div class="field"><label>Nationality</label><input type="text" id="inNat" value="BANGLADESHI" oninput="syncData()" /></div>
-      <div class="field"><label>Country Code</label><input type="text" id="inCode" value="BGD" maxlength="3" oninput="syncData()" /></div>
+      <div class="field"><label>Nationality</label><input type="text" id="inNat" placeholder="Nationality" oninput="syncData()" /></div>
+      <div class="field"><label>Country Code</label><input type="text" id="inCode" placeholder="ISO 3" maxlength="3" oninput="syncData()" /></div>
       <div class="field">
         <label>Sex</label>
         <select id="inSex" onchange="syncData()">
-          <option value="M" selected>M (Male)</option>
+          <option value="" selected>Select</option>
+          <option value="M">M (Male)</option>
           <option value="F">F (Female)</option>
         </select>
       </div>
     </div>
     <div class="grid-2">
-      <div class="field"><label>Date of Birth</label><input type="text" id="inDob" value="04 JAN 1980" oninput="syncData()" /></div>
-      <div class="field"><label>Place of Birth</label><input type="text" id="inPob" value="NILPHAMARI, BD" oninput="syncData()" /></div>
+      <div class="field"><label>Date of Birth</label><input type="text" id="inDob" placeholder="DD MMM YYYY" oninput="syncData()" /></div>
+      <div class="field"><label>Place of Birth</label><input type="text" id="inPob" placeholder="City, Country" oninput="syncData()" /></div>
     </div>
     <div class="grid-2">
-      <div class="field"><label>Date of Issue</label><input type="text" id="inIssue" value="26 DEC 2025" oninput="syncData()" /></div>
-      <div class="field"><label>Date of Expiry</label><input type="text" id="inExpiry" value="25 DEC 2035" oninput="syncData()" /></div>
+      <div class="field"><label>Date of Issue</label><input type="text" id="inIssue" placeholder="DD MMM YYYY" oninput="syncData()" /></div>
+      <div class="field"><label>Date of Expiry</label><input type="text" id="inExpiry" placeholder="DD MMM YYYY" oninput="syncData()" /></div>
     </div>
-    <div class="field"><label>Issuing Authority</label><input type="text" id="inAuth" value="DIP / DHAKA" oninput="syncData()" /></div>
-    <div class="field"><label>Permanent Address</label><input type="text" id="inAddr" value="H-700, JUMMAPARA, RANGPUR SADAR, RANGPUR" oninput="syncData()" /></div>
+    <div class="field"><label>Issuing Authority</label><input type="text" id="inAuth" placeholder="Issuing Authority" oninput="syncData()" /></div>
+    <div class="field"><label>Permanent Address</label><input type="text" id="inAddr" placeholder="Permanent Address" oninput="syncData()" /></div>
 
     <div class="section-divider">2. Multi-Currency Fee & Tax Calculator (Page 2)</div>
     <div class="grid-2">
@@ -274,43 +277,17 @@
 
     <div class="section-divider">3. Official Officer Badge & Stamp</div>
     <div class="grid-2">
-      <div class="field"><label>Verifying Officer Name</label><input type="text" id="inOfficerName" value="TARIQUL ISLAM CHOWDHURY" oninput="syncData()" /></div>
-      <div class="field"><label>Officer Designation</label><input type="text" id="inOfficerRole" value="SENIOR KYC COMPLIANCE OFFICER" oninput="syncData()" /></div>
+      <div class="field"><label>Verifying Officer Name</label><input type="text" id="inOfficerName" placeholder="Officer Full Name" oninput="syncData()" /></div>
+      <div class="field"><label>Officer Designation</label><input type="text" id="inOfficerRole" placeholder="Designation" oninput="syncData()" /></div>
     </div>
     <div class="grid-2">
-      <div class="field"><label>Officer Badge ID</label><input type="text" id="inOfficerId" value="OFF-BD-9042" oninput="syncData()" /></div>
-      <div class="field"><label>QR Portal URL</label><input type="text" id="inQrUrl" value="https://ash1380.github.io/Global-Verification-check/" oninput="syncData()" /></div>
+      <div class="field"><label>Officer Badge ID</label><input type="text" id="inOfficerId" placeholder="Badge ID" oninput="syncData()" /></div>
+      <div class="field"><label>QR Portal URL</label><input type="text" id="inQrUrl" placeholder="https://example.com/verify" oninput="syncData()" /></div>
     </div>
 
     <div class="action-btns">
       <button type="button" class="btn-download" onclick="downloadPDF()">Download Official A4 PDF</button>
       <button type="button" class="btn-print" onclick="window.print()">Print Document (A4)</button>
-    </div>
-
-    <div class="section-divider">4. Direct GitHub Repository Uploader</div>
-    <div class="ocr-box" style="text-align: left; background: #f8fafc; border-color: #64748b;">
-      <div class="grid-2">
-        <div class="field">
-          <label>GitHub Username</label>
-          <input type="text" id="ghUser" value="ash1380" placeholder="যেমন: ash1380" />
-        </div>
-        <div class="field">
-          <label>Repository Name</label>
-          <input type="text" id="ghRepo" value="Global-Verification-check" placeholder="যেমন: Global-Verification-check" />
-        </div>
-      </div>
-      <div class="field">
-        <label>GitHub Personal Access Token (PAT)</label>
-        <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
-      </div>
-      <div class="field">
-        <label>Select File to Upload (e.g., PDF, index.html, Image)</label>
-        <input type="file" id="ghFileInput" />
-      </div>
-      <button type="button" class="btn-download" style="background: #24292f;" onclick="uploadToGitHub()">
-        Upload File Directly to GitHub
-      </button>
-      <div class="ocr-status" id="ghStatus" style="color: #334155; margin-top: 6px;"></div>
     </div>
   </div>
 
@@ -334,8 +311,8 @@
         </div>
 
         <div class="meta-strip">
-          <span><strong>REF NO:</strong> <span id="dRef">GKYC-2026-88412</span></span>
-          <span><strong>ISSUED DATE:</strong> <span id="dDate">26 DEC 2026</span></span>
+          <span><strong>REF NO:</strong> <span id="dRef"></span></span>
+          <span><strong>ISSUED DATE:</strong> <span id="dDate"></span></span>
           <span><strong>STATUS:</strong> CLEAR / AUTHENTIC</span>
         </div>
 
@@ -343,30 +320,30 @@
           <div class="sec-head">1. Subject Identity & Passport Details</div>
           <table class="info-tbl">
             <tr>
-              <td colspan="2"><span class="lbl">Full Name (Surname & Given Name)</span><span class="val" id="dFullName">MD FAYZAR RAHMAN</span></td>
+              <td colspan="2"><span class="lbl">Full Name (Surname & Given Name)</span><span class="val" id="dFullName"></span></td>
               <td rowspan="4" class="photo-cell">
                 <img id="dPhoto" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='130'%3E%3Crect width='104' height='130' fill='%23ecfdf5'/%3E%3Ctext x='50%25' y='50%25' font-size='10' fill='%23064e3b' text-anchor='middle' dy='.3em'%3EPHOTO%3C/text%3E%3C/svg%3E" alt="Applicant Photo" />
               </td>
             </tr>
             <tr>
-              <td><span class="lbl">Passport Number</span><span class="val" id="dPassNo">A18963700</span></td>
-              <td><span class="lbl">Nationality / Code</span><span class="val" id="dNat">BANGLADESHI (BGD)</span></td>
+              <td><span class="lbl">Passport Number</span><span class="val" id="dPassNo"></span></td>
+              <td><span class="lbl">Nationality / Code</span><span class="val" id="dNat"></span></td>
             </tr>
             <tr>
-              <td><span class="lbl">Date of Birth</span><span class="val" id="dDob">04 JAN 1980</span></td>
-              <td><span class="lbl">Sex</span><span class="val" id="dSex">M</span></td>
+              <td><span class="lbl">Date of Birth</span><span class="val" id="dDob"></span></td>
+              <td><span class="lbl">Sex</span><span class="val" id="dSex"></span></td>
             </tr>
             <tr>
-              <td><span class="lbl">Place of Birth</span><span class="val" id="dPob">NILPHAMARI, BD</span></td>
-              <td><span class="lbl">Personal / NID No.</span><span class="val" id="dNid">19801319541200462</span></td>
+              <td><span class="lbl">Place of Birth</span><span class="val" id="dPob"></span></td>
+              <td><span class="lbl">Personal / NID No.</span><span class="val" id="dNid"></span></td>
             </tr>
             <tr>
-              <td><span class="lbl">Date of Issue</span><span class="val" id="dIssue">26 DEC 2025</span></td>
-              <td colspan="2"><span class="lbl">Date of Expiry</span><span class="val" id="dExpiry">25 DEC 2035</span></td>
+              <td><span class="lbl">Date of Issue</span><span class="val" id="dIssue"></span></td>
+              <td colspan="2"><span class="lbl">Date of Expiry</span><span class="val" id="dExpiry"></span></td>
             </tr>
             <tr>
-              <td><span class="lbl">Issuing Authority</span><span class="val" id="dAuth">DIP / DHAKA</span></td>
-              <td colspan="2"><span class="lbl">Registered Permanent Address</span><span class="val" id="dAddr">H-700, JUMMAPARA, RANGPUR SADAR, RANGPUR</span></td>
+              <td><span class="lbl">Issuing Authority</span><span class="val" id="dAuth"></span></td>
+              <td colspan="2"><span class="lbl">Registered Permanent Address</span><span class="val" id="dAddr"></span></td>
             </tr>
           </table>
         </div>
@@ -389,8 +366,8 @@
         <div class="doc-section">
           <div class="sec-head">3. Machine Readable Zone (MRZ)</div>
           <div class="mrz-box">
-            <div id="dMrz1">P&lt;BGDRAHMAN&lt;&lt;MD&lt;FAYZAR&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
-            <div id="dMrz2">A189637000BGD8001045M351225719801319541200&lt;&lt;04</div>
+            <div id="dMrz1"></div>
+            <div id="dMrz2"></div>
           </div>
         </div>
 
@@ -399,7 +376,7 @@
           <table class="info-tbl">
             <tr>
               <td style="width:95px; text-align:center;">
-                <div id="dQr1" style="width:72px; height:72px; margin:auto;"></div>
+                <div id="dQr1" class="qr-box"></div>
                 <span style="font-size:6.5pt; color:#047857; font-weight:bold;">SCAN TO VERIFY</span>
               </td>
               <td style="font-size:8.2pt; color:#334155; line-height:1.45;">
@@ -407,14 +384,14 @@
                 Official Officer Name Badge, Verified Seal, and Multi-Currency Fee & Tax Statement appear on <strong>Page 2 of 2</strong>.
               </td>
               <td style="width:115px; text-align:center;">
-                <div class="seal-circle">GLOBAL KYC<br/>VERIFIED<br/><span id="dSealDate">26 DEC 2026</span></div>
+                <div class="seal-circle">GLOBAL KYC<br/>VERIFIED<br/><span id="dSealDate"></span></div>
               </td>
             </tr>
           </table>
         </div>
 
         <div class="doc-footer">
-          Page 1 of 2 &bull; Ref: <span id="dFootRef1">GKYC-2026-88412</span> &bull; Confidential Compliance Document
+          Page 1 of 2 &bull; Ref: <span id="dFootRef1"></span> &bull; Confidential Compliance Document
         </div>
       </div>
 
@@ -429,8 +406,8 @@
         </div>
 
         <div class="meta-strip">
-          <span><strong>REF NO:</strong> <span id="dRef2">GKYC-2026-88412</span></span>
-          <span><strong>APPLICANT:</strong> <span id="dApplicant2">MD FAYZAR RAHMAN</span></span>
+          <span><strong>REF NO:</strong> <span id="dRef2"></span></span>
+          <span><strong>APPLICANT:</strong> <span id="dApplicant2"></span></span>
           <span><strong>CURRENCY:</strong> <span id="dCurrLabel">USD ($)</span></span>
         </div>
 
@@ -447,31 +424,31 @@
               <td>01</td>
               <td>Global KYC Identity & Passport Background Verification Fee</td>
               <td class="currCode">USD</td>
-              <td style="text-align:right;" id="tFeeBase">120.00</td>
+              <td style="text-align:right;" id="tFeeBase">0.00</td>
             </tr>
             <tr>
               <td>02</td>
               <td>International Sanctions, PEP & AML Database Screening Charge</td>
               <td class="currCode">USD</td>
-              <td style="text-align:right;" id="tFeeComp">35.00</td>
+              <td style="text-align:right;" id="tFeeComp">0.00</td>
             </tr>
             <tr>
               <td>03</td>
               <td>Digital Certificate & Official Attestation Processing Fee</td>
               <td class="currCode">USD</td>
-              <td style="text-align:right;" id="tFeeAttest">25.00</td>
+              <td style="text-align:right;" id="tFeeAttest">0.00</td>
             </tr>
             <tr>
               <td colspan="3" style="text-align:right; font-weight:bold; background:#f8fafc;">Subtotal (Before Tax/VAT)</td>
-              <td style="text-align:right; font-weight:bold; background:#f8fafc;" id="tSubtotal">180.00</td>
+              <td style="text-align:right; font-weight:bold; background:#f8fafc;" id="tSubtotal">0.00</td>
             </tr>
             <tr>
               <td colspan="3" style="text-align:right; font-weight:bold; background:#f8fafc;">Applicable Government VAT & Service Tax (<span id="tTaxPct">15</span>%)</td>
-              <td style="text-align:right; font-weight:bold; background:#f8fafc;" id="tTaxAmt">27.00</td>
+              <td style="text-align:right; font-weight:bold; background:#f8fafc;" id="tTaxAmt">0.00</td>
             </tr>
             <tr class="fee-total-row">
               <td colspan="3" style="text-align:right;">TOTAL PAYABLE AMOUNT (INCLUSIVE OF VAT & TAX)</td>
-              <td style="text-align:right;" id="tGrandTotal">$ 207.00</td>
+              <td style="text-align:right;" id="tGrandTotal">$ 0.00</td>
             </tr>
           </table>
         </div>
@@ -487,15 +464,15 @@
                   <div style="font-size:7pt; font-weight:bold; background:#064e3b; color:#fff; padding:2px 6px; border-radius:4px; display:inline-block;">VERIFIED</div>
                 </div>
               </td>
-              <td><span class="lbl">Officer Full Name</span><span class="val" id="dOffName">TARIQUL ISLAM CHOWDHURY</span></td>
-              <td><span class="lbl">Official Badge ID</span><span class="val" id="dOffId">OFF-BD-9042</span></td>
+              <td><span class="lbl">Officer Full Name</span><span class="val" id="dOffName"></span></td>
+              <td><span class="lbl">Official Badge ID</span><span class="val" id="dOffId"></span></td>
             </tr>
             <tr>
-              <td colspan="2"><span class="lbl">Designation & Department</span><span class="val" id="dOffRole">SENIOR KYC COMPLIANCE OFFICER</span></td>
+              <td colspan="2"><span class="lbl">Designation & Department</span><span class="val" id="dOffRole"></span></td>
             </tr>
             <tr>
               <td><span class="lbl">Verification Status</span><span class="val" style="color:#047857;">APPROVED & SEALED</span></td>
-              <td><span class="lbl">Endorsement Date</span><span class="val" id="dOffDate">26 DEC 2026</span></td>
+              <td><span class="lbl">Endorsement Date</span><span class="val" id="dOffDate"></span></td>
             </tr>
           </table>
         </div>
@@ -505,7 +482,7 @@
           <table class="info-tbl">
             <tr>
               <td style="width:95px; text-align:center;">
-                <div id="dQr2" style="width:72px; height:72px; margin:auto;"></div>
+                <div id="dQr2" class="qr-box"></div>
                 <span style="font-size:6.5pt; color:#047857; font-weight:bold;">AUDIT QR</span>
               </td>
               <td style="font-size:8pt; color:#334155; line-height:1.45;">
@@ -513,7 +490,7 @@
                 Settled in <span class="currCode">USD</span>.
               </td>
               <td style="width:155px; text-align:center; vertical-align:bottom;">
-                <div style="font-family:Georgia, serif; font-style:italic; font-size:12pt; color:#064e3b; font-weight:bold; margin-bottom:2px;" id="dOffSign">Tariqul Islam</div>
+                <div style="font-family:Georgia, serif; font-style:italic; font-size:12pt; color:#064e3b; font-weight:bold; margin-bottom:2px;" id="dOffSign"></div>
                 <div style="border-top:1px solid #064e3b; font-size:7pt; font-weight:bold; color:#064e3b; padding-top:2px;">AUTHORIZED OFFICER SIGNATURE</div>
               </td>
             </tr>
@@ -521,7 +498,7 @@
         </div>
 
         <div class="doc-footer">
-          Page 2 of 2 &bull; Ref: <span id="dFootRef2">GKYC-2026-88412</span> &bull; Global KYC Verification Authority
+          Page 2 of 2 &bull; Ref: <span id="dFootRef2"></span> &bull; Global KYC Verification Authority
         </div>
       </div>
     </div>
@@ -544,25 +521,25 @@
               <div style="font-size:5pt; color:#047857; font-weight:bold; margin-top:2px;">BIOMETRIC VERIFIED</div>
             </div>
             <div style="flex:1;">
-              <div><span class="c-lbl">Surname</span><div class="c-val" id="cSurname">RAHMAN</div></div>
-              <div><span class="c-lbl">Given Name</span><div class="c-val" id="cGiven">MD FAYZAR</div></div>
+              <div><span class="c-lbl">Surname</span><div class="c-val" id="cSurname"></div></div>
+              <div><span class="c-lbl">Given Name</span><div class="c-val" id="cGiven"></div></div>
               <div style="display:flex; gap:6px;">
-                <div style="flex:1;"><span class="c-lbl">Passport No.</span><div class="c-val" id="cPassNo">A18963700</div></div>
-                <div style="flex:1;"><span class="c-lbl">Nationality</span><div class="c-val" id="cNat">BGD</div></div>
+                <div style="flex:1;"><span class="c-lbl">Passport No.</span><div class="c-val" id="cPassNo"></div></div>
+                <div style="flex:1;"><span class="c-lbl">Nationality</span><div class="c-val" id="cNat"></div></div>
               </div>
               <div style="display:flex; gap:6px;">
-                <div style="flex:1;"><span class="c-lbl">Date of Birth</span><div class="c-val" id="cDob">04 JAN 1980</div></div>
-                <div style="flex:1;"><span class="c-lbl">Sex</span><div class="c-val" id="cSex">M</div></div>
+                <div style="flex:1;"><span class="c-lbl">Date of Birth</span><div class="c-val" id="cDob"></div></div>
+                <div style="flex:1;"><span class="c-lbl">Sex</span><div class="c-val" id="cSex"></div></div>
               </div>
               <div style="display:flex; gap:6px;">
-                <div style="flex:1;"><span class="c-lbl">Date of Issue</span><div class="c-val" id="cIssue">26 DEC 2025</div></div>
-                <div style="flex:1;"><span class="c-lbl">Date of Expiry</span><div class="c-val" id="cExpiry">25 DEC 2035</div></div>
+                <div style="flex:1;"><span class="c-lbl">Date of Issue</span><div class="c-val" id="cIssue"></div></div>
+                <div style="flex:1;"><span class="c-lbl">Date of Expiry</span><div class="c-val" id="cExpiry"></div></div>
               </div>
             </div>
           </div>
           <div class="c-footer">
-            <span><strong>REF:</strong> <span id="cRef">GKYC-2026-88412</span></span>
-            <span><strong>NID:</strong> <span id="cNid">19801319541200462</span></span>
+            <span><strong>REF:</strong> <span id="cRef"></span></span>
+            <span><strong>NID:</strong> <span id="cNid"></span></span>
           </div>
         </div>
 
@@ -573,14 +550,14 @@
               <div style="font-size:8.5pt; font-weight:bold;">VERIFICATION CREDENTIALS & AUDIT</div>
               <div style="font-size:5.5pt; color:#a7f3d0;">Official Compliance Record &bull; Scan QR to Verify</div>
             </div>
-            <div style="font-size:7pt; font-weight:bold; color:#a7f3d0;" id="cBackCode">BGD</div>
+            <div style="font-size:7pt; font-weight:bold; color:#a7f3d0;" id="cBackCode"></div>
           </div>
           <div class="card-body">
             <div style="flex:1.4;">
-              <div><span class="c-lbl">Place of Birth</span><div class="c-val" id="cPob">NILPHAMARI, BD</div></div>
-              <div><span class="c-lbl">Issuing Authority</span><div class="c-val" id="cAuth">DIP / DHAKA</div></div>
-              <div><span class="c-lbl">Registered Address</span><div class="c-val" id="cAddr" style="font-size:6.2pt;">H-700, JUMMAPARA, RANGPUR SADAR, RANGPUR</div></div>
-              <div><span class="c-lbl">Verified Fee Total</span><div class="c-val" id="cTotalPaid">$ 207.00 (USD)</div></div>
+              <div><span class="c-lbl">Place of Birth</span><div class="c-val" id="cPob"></div></div>
+              <div><span class="c-lbl">Issuing Authority</span><div class="c-val" id="cAuth"></div></div>
+              <div><span class="c-lbl">Registered Address</span><div class="c-val" id="cAddr" style="font-size:6.2pt;"></div></div>
+              <div><span class="c-lbl">Verified Fee Total</span><div class="c-val" id="cTotalPaid"></div></div>
             </div>
             <div style="flex:0.8; text-align:center;">
               <div class="qr-wrapper" id="cQr"></div>
@@ -589,8 +566,8 @@
             </div>
           </div>
           <div class="mrz-strip">
-            <div id="cMrz1">P&lt;BGDRAHMAN&lt;&lt;MD&lt;FAYZAR&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
-            <div id="cMrz2">A189637000BGD8001045M351225719801319541200&lt;&lt;04</div>
+            <div id="cMrz1"></div>
+            <div id="cMrz2"></div>
           </div>
         </div>
       </div>
@@ -615,6 +592,8 @@
   let uploadedImageSrc = "";
   let currentView = "dossier";
 
+  const EMPTY_PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='130'%3E%3Crect width='104' height='130' fill='%23ecfdf5'/%3E%3Ctext x='50%25' y='50%25' font-size='10' fill='%23064e3b' text-anchor='middle' dy='.3em'%3EPHOTO%3C/text%3E%3C/svg%3E";
+
   const currencyPresets = {
     USD: { symbol: "$", base: 120.00, comp: 35.00, attest: 25.00, tax: 15 },
     BDT: { symbol: "৳", base: 14500.00, comp: 4200.00, attest: 3000.00, tax: 15 },
@@ -626,6 +605,11 @@
     SGD: { symbol: "S$", base: 160.00, comp: 48.00, attest: 32.00, tax: 9 },
     MYR: { symbol: "RM", base: 540.00, comp: 160.00, attest: 110.00, tax: 8 },
     INR: { symbol: "₹", base: 10000.00, comp: 3000.00, attest: 2000.00, tax: 18 }
+  };
+
+  const monthMap = {
+    "01": "JAN", "02": "FEB", "03": "MAR", "04": "APR", "05": "MAY", "06": "JUN",
+    "07": "JUL", "08": "AUG", "09": "SEP", "10": "OCT", "11": "NOV", "12": "DEC"
   };
 
   function setMode(mode) {
@@ -656,20 +640,49 @@
     return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  function generateMRZ(code, surname, given, passNo) {
-    const cleanS = surname.replace(/[^A-Z]/g, '');
-    const cleanG = given.replace(/[^A-Z ]/g, '').replace(/ /g, '<');
-    let line1 = `P<${code}${cleanS}<<${cleanG}`;
-    line1 = line1.padEnd(44, '<').substring(0, 44);
-    const cleanP = passNo.replace(/[^A-Z0-9]/g, '').padEnd(9, '<').substring(0, 9);
-    let line2 = `${cleanP}0${code}8001045M3512257<<<<<<<<<<<<<<04`;
-    line2 = line2.padEnd(44, '<').substring(0, 44);
+  function clearApplicantFields() {
+    const ids = [
+      'inRef', 'inDate', 'inSurname', 'inGiven', 'inPassNo', 'inNid',
+      'inNat', 'inCode', 'inDob', 'inPob', 'inIssue', 'inExpiry',
+      'inAuth', 'inAddr', 'inOfficerName', 'inOfficerRole', 'inOfficerId'
+    ];
+    ids.forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('inSex').value = '';
+    uploadedImageSrc = '';
+    document.getElementById('dPhoto').src = EMPTY_PHOTO;
+    document.getElementById('cPhoto').src = EMPTY_PHOTO;
+    document.getElementById('reCropBtn').style.display = 'none';
+  }
+
+  function formatMrzDate(yymmdd, isExpiry) {
+    if (!/^\d{6}$/.test(yymmdd)) return '';
+    const yy = parseInt(yymmdd.slice(0, 2), 10);
+    const mm = yymmdd.slice(2, 4);
+    const dd = yymmdd.slice(4, 6);
+    const mon = monthMap[mm] || mm;
+    const century = isExpiry ? (yy >= 70 ? 1900 : 2000) : (yy > 30 ? 1900 : 2000);
+    return `${dd} ${mon} ${century + yy}`;
+  }
+
+  function generateMRZ(code, surname, given, passNo, dobRaw, sex, expRaw) {
+    if (!surname && !given && !passNo) return ['', ''];
+    const cleanS = (surname || '').replace(/[^A-Z]/g, '');
+    const cleanG = (given || '').replace(/[^A-Z ]/g, '').trim().replace(/\s+/g, '<');
+    const cCode = (code || 'XXX').padEnd(3, '<').substring(0, 3);
+    const line1 = `P<${cCode}${cleanS}<<${cleanG}`.padEnd(44, '<').substring(0, 44);
+
+    const cleanP = (passNo || '').replace(/[^A-Z0-9]/g, '').padEnd(9, '<').substring(0, 9);
+    const dob = /^\d{6}$/.test(dobRaw || '') ? dobRaw : '000000';
+    const sx = (sex === 'M' || sex === 'F') ? sex : '<';
+    const exp = /^\d{6}$/.test(expRaw || '') ? expRaw : '000000';
+    const line2 = `${cleanP}<${cCode}${dob}<${sx}${exp}<${'<'.repeat(16)}0`.padEnd(44, '<').substring(0, 44);
     return [line1, line2];
   }
 
   function renderQR(elementId, text) {
     const container = document.getElementById(elementId);
     container.innerHTML = "";
+    if (!text) return;
     new QRCode(container, {
       text: text,
       width: 120,
@@ -681,29 +694,29 @@
   }
 
   function syncData() {
-    const ref = document.getElementById('inRef').value.toUpperCase();
-    const date = document.getElementById('inDate').value.toUpperCase();
-    const surname = document.getElementById('inSurname').value.toUpperCase();
-    const given = document.getElementById('inGiven').value.toUpperCase();
+    const ref = document.getElementById('inRef').value.toUpperCase().trim();
+    const date = document.getElementById('inDate').value.toUpperCase().trim();
+    const surname = document.getElementById('inSurname').value.toUpperCase().trim();
+    const given = document.getElementById('inGiven').value.toUpperCase().trim();
     const fullName = `${given} ${surname}`.trim();
-    const passNo = document.getElementById('inPassNo').value.toUpperCase();
-    const nid = document.getElementById('inNid').value.toUpperCase();
-    const nat = document.getElementById('inNat').value.toUpperCase();
-    const code = document.getElementById('inCode').value.toUpperCase().substring(0, 3) || "BGD";
+    const passNo = document.getElementById('inPassNo').value.toUpperCase().trim();
+    const nid = document.getElementById('inNid').value.toUpperCase().trim();
+    const nat = document.getElementById('inNat').value.toUpperCase().trim();
+    const code = document.getElementById('inCode').value.toUpperCase().trim().substring(0, 3);
     const sex = document.getElementById('inSex').value;
-    const dob = document.getElementById('inDob').value.toUpperCase();
-    const pob = document.getElementById('inPob').value.toUpperCase();
-    const issue = document.getElementById('inIssue').value.toUpperCase();
-    const expiry = document.getElementById('inExpiry').value.toUpperCase();
-    const auth = document.getElementById('inAuth').value.toUpperCase();
-    const addr = document.getElementById('inAddr').value.toUpperCase();
+    const dob = document.getElementById('inDob').value.toUpperCase().trim();
+    const pob = document.getElementById('inPob').value.toUpperCase().trim();
+    const issue = document.getElementById('inIssue').value.toUpperCase().trim();
+    const expiry = document.getElementById('inExpiry').value.toUpperCase().trim();
+    const auth = document.getElementById('inAuth').value.toUpperCase().trim();
+    const addr = document.getElementById('inAddr').value.toUpperCase().trim();
 
     // Dossier Page 1
     document.getElementById('dRef').innerText = ref;
     document.getElementById('dDate').innerText = date;
     document.getElementById('dFullName').innerText = fullName;
     document.getElementById('dPassNo').innerText = passNo;
-    document.getElementById('dNat').innerText = `${nat} (${code})`;
+    document.getElementById('dNat').innerText = nat && code ? `${nat} (${code})` : (nat || code);
     document.getElementById('dDob').innerText = dob;
     document.getElementById('dSex').innerText = sex;
     document.getElementById('dPob').innerText = pob;
@@ -741,14 +754,14 @@
     document.getElementById('tGrandTotal').innerText = `${symbol} ${formatMoney(grandTotal)}`;
 
     // Officer Badge
-    const offName = document.getElementById('inOfficerName').value.toUpperCase();
-    const offRole = document.getElementById('inOfficerRole').value.toUpperCase();
-    const offId = document.getElementById('inOfficerId').value.toUpperCase();
+    const offName = document.getElementById('inOfficerName').value.toUpperCase().trim();
+    const offRole = document.getElementById('inOfficerRole').value.toUpperCase().trim();
+    const offId = document.getElementById('inOfficerId').value.toUpperCase().trim();
     document.getElementById('dOffName').innerText = offName;
     document.getElementById('dOffRole').innerText = offRole;
     document.getElementById('dOffId').innerText = offId;
     document.getElementById('dOffDate').innerText = date;
-    document.getElementById('dOffSign').innerText = offName.split(' ').slice(0, 2).join(' ');
+    document.getElementById('dOffSign').innerText = offName ? offName.split(' ').slice(0, 2).join(' ') : '';
     document.getElementById('dFootRef2').innerText = ref;
 
     // ID Card View
@@ -769,7 +782,17 @@
     document.getElementById('cTotalPaid').innerText = `${symbol} ${formatMoney(grandTotal)} (${currCode})`;
 
     // MRZ
-    const [mrz1, mrz2] = generateMRZ(code, surname, given, passNo);
+    const dobMatch = dob.match(/\d{2}\s+[A-Z]{3}\s+\d{2}(\d{2})/);
+    const expMatch = expiry.match(/\d{2}\s+[A-Z]{3}\s+\d{2}(\d{2})/);
+    const [mrz1, mrz2] = generateMRZ(
+      code,
+      surname,
+      given,
+      passNo,
+      dobMatch ? dobMatch[0].replace(/[^0-9]/g, '').slice(0, 2) + (Object.entries(monthMap).find(([, v]) => dob.includes(v))?.[0] || '00') + dob.slice(-2) : '',
+      sex,
+      expMatch ? expiry.slice(-2) + (Object.entries(monthMap).find(([, v]) => expiry.includes(v))?.[0] || '00') + expiry.slice(0, 2) : ''
+    );
     document.getElementById('dMrz1').innerText = mrz1;
     document.getElementById('dMrz2').innerText = mrz2;
     document.getElementById('cMrz1').innerText = mrz1;
@@ -777,18 +800,82 @@
 
     // QR Codes
     const baseUrl = document.getElementById('inQrUrl').value.trim();
-    const qrPayload = `${baseUrl}?ref=${encodeURIComponent(ref)}&name=${encodeURIComponent(fullName)}&passport=${encodeURIComponent(passNo)}&total=${encodeURIComponent(currCode + ' ' + formatMoney(grandTotal))}`;
+    const qrPayload = baseUrl
+      ? `${baseUrl}?ref=${encodeURIComponent(ref)}&name=${encodeURIComponent(fullName)}&passport=${encodeURIComponent(passNo)}&total=${encodeURIComponent(currCode + ' ' + formatMoney(grandTotal))}`
+      : '';
     renderQR('dQr1', qrPayload);
     renderQR('dQr2', qrPayload);
     renderQR('cQr', qrPayload);
   }
 
-  // OCR Passport Scanner
+  function applyParsedFields(data) {
+    const map = {
+      ref: 'inRef',
+      date: 'inDate',
+      surname: 'inSurname',
+      given: 'inGiven',
+      passportNo: 'inPassNo',
+      nid: 'inNid',
+      nationality: 'inNat',
+      countryCode: 'inCode',
+      sex: 'inSex',
+      dob: 'inDob',
+      pob: 'inPob',
+      issueDate: 'inIssue',
+      expiryDate: 'inExpiry',
+      authority: 'inAuth',
+      address: 'inAddr',
+      officerName: 'inOfficerName',
+      officerRole: 'inOfficerRole',
+      officerId: 'inOfficerId'
+    };
+    Object.entries(map).forEach(([key, inputId]) => {
+      if (data[key]) {
+        document.getElementById(inputId).value = String(data[key]).toUpperCase().trim();
+      }
+    });
+  }
+
+  // OCR / File Auto-Fill Scanner
   function processPassportScan(event) {
     const file = event.target.files[0];
     if (!file) return;
+
+    // Remove previous applicant data before filling from the newly uploaded file
+    clearApplicantFields();
+    syncData();
+
     const status = document.getElementById('ocrStatus');
-    status.innerText = "Scanning passport MRZ & text... Please wait...";
+
+    // Support JSON/TXT structured uploads directly
+    if (file.type === 'application/json' || file.name.toLowerCase().endsWith('.json')) {
+      const textReader = new FileReader();
+      textReader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          applyParsedFields(parsed);
+          syncData();
+          status.innerText = "Auto-filled from uploaded JSON file.";
+        } catch {
+          status.innerText = "Invalid JSON file. Please check the file format.";
+        }
+      };
+      textReader.readAsText(file);
+      return;
+    }
+
+    if (file.type === 'text/plain' || file.name.toLowerCase().endsWith('.txt')) {
+      const textReader = new FileReader();
+      textReader.onload = function(e) {
+        parseOcrText(e.target.result);
+        syncData();
+        status.innerText = "Auto-filled from uploaded text file.";
+      };
+      textReader.readAsText(file);
+      return;
+    }
+
+    status.innerText = "Scanning uploaded file... Please wait...";
 
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -796,21 +883,8 @@
       document.getElementById('reCropBtn').style.display = 'inline-block';
 
       Tesseract.recognize(e.target.result, 'eng').then(({ data: { text } }) => {
-        const lines = text.split('\n').map(l => l.trim().replace(/ /g, ''));
-        const mrzLine1 = lines.find(l => l.startsWith('P<') && l.length > 25);
-        const mrzLine2 = lines.find(l => /^[A-Z0-9]{9}[0-9<][A-Z]{3}/.test(l));
-
-        if (mrzLine1) {
-          const country = mrzLine1.substring(2, 5);
-          const namesPart = mrzLine1.substring(5).split('<<');
-          if (namesPart[0]) document.getElementById('inSurname').value = namesPart[0].replace(/</g, ' ').trim();
-          if (namesPart[1]) document.getElementById('inGiven').value = namesPart[1].replace(/</g, ' ').trim();
-          document.getElementById('inCode').value = country;
-        }
-        if (mrzLine2) {
-          document.getElementById('inPassNo').value = mrzLine2.substring(0, 9).replace(/</g, '');
-        }
-        status.innerText = "Scan complete! Please verify fields & crop portrait photo.";
+        parseOcrText(text);
+        status.innerText = "Scan complete! Fields auto-filled; review and crop portrait photo.";
         syncData();
         reOpenCropper();
       }).catch(() => {
@@ -818,6 +892,48 @@
       });
     };
     reader.readAsDataURL(file);
+  }
+
+  function parseOcrText(text) {
+    const rawLines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    const compactLines = rawLines.map(l => l.replace(/\s+/g, ''));
+    const extracted = {};
+
+    const mrzLine1 = compactLines.find(l => /^P[<A-Z0-9]{1}[A-Z<]{3}/.test(l) && l.length > 20);
+    const mrzLine2 = compactLines.find(l => /^[A-Z0-9<]{9}[0-9<][A-Z<]{3}\d{6}[0-9<][MF<]\d{6}/.test(l));
+
+    if (mrzLine1) {
+      const country = mrzLine1.substring(2, 5).replace(/</g, '');
+      const namesPart = mrzLine1.substring(5).split('<<');
+      if (country) extracted.countryCode = country;
+      if (namesPart[0]) extracted.surname = namesPart[0].replace(/</g, ' ').trim();
+      if (namesPart[1]) extracted.given = namesPart[1].replace(/</g, ' ').trim();
+    }
+
+    if (mrzLine2) {
+      const pass = mrzLine2.substring(0, 9).replace(/</g, '').trim();
+      const nat = mrzLine2.substring(10, 13).replace(/</g, '').trim();
+      const dobRaw = mrzLine2.substring(13, 19);
+      const sex = mrzLine2.substring(20, 21);
+      const expRaw = mrzLine2.substring(21, 27);
+
+      if (pass) extracted.passportNo = pass;
+      if (nat && !extracted.countryCode) extracted.countryCode = nat;
+      if (sex === 'M' || sex === 'F') extracted.sex = sex;
+      const dobFormatted = formatMrzDate(dobRaw, false);
+      const expFormatted = formatMrzDate(expRaw, true);
+      if (dobFormatted) extracted.dob = dobFormatted;
+      if (expFormatted) extracted.expiryDate = expFormatted;
+    }
+
+    const joined = rawLines.join(' ');
+    const nidMatch = joined.match(/\b\d{10,17}\b/);
+    if (nidMatch) extracted.nid = nidMatch[0];
+
+    const docDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+    extracted.date = docDate;
+
+    applyParsedFields(extracted);
   }
 
   // Photo Cropper
@@ -859,7 +975,7 @@
 
   // Download A4 PDF
   function downloadPDF() {
-    const fullName = document.getElementById('dFullName').innerText.replace(/ /g, '_');
+    const fullName = (document.getElementById('dFullName').innerText || 'Applicant').replace(/\s+/g, '_');
     const element = currentView === 'dossier' ? document.getElementById('dossierView') : document.getElementById('cardView');
     const opt = {
       margin: 0,
@@ -869,71 +985,6 @@
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     };
     html2pdf().set(opt).from(element).save();
-  }
-
-  // Direct GitHub File Uploader Function
-  async function uploadToGitHub() {
-    const user = document.getElementById('ghUser').value.trim();
-    const repo = document.getElementById('ghRepo').value.trim();
-    const token = document.getElementById('ghToken').value.trim();
-    const fileInput = document.getElementById('ghFileInput');
-    const statusEl = document.getElementById('ghStatus');
-
-    if (!user || !repo || !token || !fileInput.files.length) {
-      statusEl.innerText = "অনুগ্রহ করে Username, Repo, Token এবং ফাইল সিলেক্ট করুন।";
-      statusEl.style.color = "#dc2626";
-      return;
-    }
-
-    const file = fileInput.files[0];
-    const fileName = file.name;
-    statusEl.innerText = "GitHub-এ আপলোড হচ্ছে... অপেক্ষা করুন...";
-    statusEl.style.color = "#047857";
-
-    const reader = new FileReader();
-    reader.onload = async function () {
-      const base64Content = reader.result.split(',')[1];
-      const apiUrl = `https://api.github.com/repos/${user}/${repo}/contents/${fileName}`;
-
-      try {
-        let sha = null;
-        const checkRes = await fetch(apiUrl, {
-          headers: { Authorization: `token ${token}` }
-        });
-        if (checkRes.ok) {
-          const existingData = await checkRes.json();
-          sha = existingData.sha;
-        }
-
-        const payload = {
-          message: `Upload ${fileName} via Global KYC Generator`,
-          content: base64Content
-        };
-        if (sha) payload.sha = sha;
-
-        const uploadRes = await fetch(apiUrl, {
-          method: 'PUT',
-          headers: {
-            Authorization: `token ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (uploadRes.ok) {
-          statusEl.innerText = `সফলভাবে আপলোড হয়েছে: ${fileName}`;
-          statusEl.style.color = "#047857";
-        } else {
-          const errData = await uploadRes.json();
-          statusEl.innerText = `ত্রুটি: ${errData.message}`;
-          statusEl.style.color = "#dc2626";
-        }
-      } catch (error) {
-        statusEl.innerText = "নেটওয়ার্ক বা টোকেন জনিত সমস্যা হয়েছে।";
-        statusEl.style.color = "#dc2626";
-      }
-    };
-    reader.readAsDataURL(file);
   }
 
   // Initialize on page load
